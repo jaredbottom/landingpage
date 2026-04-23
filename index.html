@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sites</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #17171a;
+      --surface:   #1f1f24;
+      --surface-2: #26262d;
+      --border:    rgba(255,255,255,0.07);
+      --border-h:  rgba(255,255,255,0.13);
+      --text:      #e8e8ee;
+      --text-dim:  #72728a;
+      --radius:    12px;
+      --font:      'Space Grotesk', sans-serif;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 40px 0 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+    }
+    .header-left p {
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .badge .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: oklch(62% 0.17 248);
+      box-shadow: 0 0 6px oklch(62% 0.17 248 / 0.4);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; } 50% { opacity:0.35; }
+    }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      padding: 22px 0 0;
+    }
+    .search-wrap {
+      position: relative;
+      max-width: 280px;
+    }
+    .search-wrap svg {
+      position: absolute; left: 11px; top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.3; pointer-events: none;
+    }
+    .search-wrap input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px 7px 34px;
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-wrap input::placeholder { color: var(--text-dim); }
+    .search-wrap input:focus {
+      border-color: var(--border-h);
+      box-shadow: 0 0 0 3px oklch(62% 0.17 248 / 0.15);
+    }
+
+    /* ── Grid ── */
+    main { flex: 1; padding: 24px 0 56px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      overflow: hidden;
+      transition:
+        border-color 0.2s,
+        transform 0.18s cubic-bezier(.22,1,.36,1),
+        box-shadow 0.2s;
+      animation: cardIn 0.35s cubic-bezier(.22,1,.36,1) both;
+    }
+    .card:hover {
+      border-color: var(--border-h);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 36px rgba(0,0,0,0.4);
+    }
+    .card:active { transform: translateY(0); transition-duration: 0.08s; }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Canvas preview ── */
+    .card-canvas-wrap {
+      width: 100%;
+      height: 96px;
+      position: relative;
+      overflow: hidden;
+      background: #16161a;
+    }
+    .card-canvas-wrap canvas {
+      display: block;
+      width: 100%; height: 100%;
+    }
+
+    /* ── Card body ── */
+    .card-info {
+      padding: 14px 16px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .card-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-url {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-footer {
+      padding: 0 16px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-tag {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--c, oklch(62% 0.17 248));
+      background: var(--c-bg, oklch(62% 0.17 248 / 0.1));
+      border: 1px solid var(--c-border, oklch(62% 0.17 248 / 0.2));
+      border-radius: 4px;
+      padding: 2px 7px;
+    }
+    .card-arrow {
+      opacity: 0;
+      color: var(--text-dim);
+      font-size: 13px;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .card:hover .card-arrow {
+      opacity: 1;
+      transform: translate(2px, -2px);
+    }
+
+    /* ── Skeleton ── */
+    .skeleton {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .skel-canvas { width: 100%; height: 96px; }
+    .skel-body { padding: 14px 16px 15px; display: flex; flex-direction: column; gap: 8px; }
+    .skel {
+      border-radius: 5px;
+      background: linear-gradient(90deg, var(--surface-2) 25%, #2c2c35 50%, var(--surface-2) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+    }
+    .skel-canvas { background: linear-gradient(90deg, #1c1c21 25%, #232329 50%, #1c1c21 75%); background-size: 200% 100%; animation: shimmer 1.5s ease-in-out infinite; }
+    .skel-name { height: 13px; width: 55%; }
+    .skel-url  { height: 11px; width: 75%; }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ── States ── */
+    .state-message {
+      grid-column: 1/-1;
+      padding: 72px 24px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: var(--text-dim); font-size: 14px;
+    }
+    .state-message strong { color: var(--text); font-size: 15px; }
+    .retry-btn {
+      margin-top: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 16px;
+      font-family: var(--font); font-size: 13px; color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .retry-btn:hover { background: #303038; border-color: var(--border-h); }
+
+    @media (max-width: 680px) {
+      .shell { padding: 0 16px; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 420px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="header-left">
+      <h1>Sites</h1>
+      <p id="subtitle">Your saved links &amp; bookmarks</p>
+    </div>
+    <div class="badge"><span class="dot"></span><span id="count-label">Loading…</span></div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="15" height="15" fill="none" viewBox="0 0 16 16">
+        <circle cx="6.5" cy="6.5" r="4.5" stroke="#fff" stroke-width="1.4"/>
+        <path d="M10 10l3.5 3.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <input type="search" id="search" placeholder="Filter sites…" autocomplete="off" />
+    </div>
+  </div>
+
+  <main><div class="grid" id="grid"></div></main>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  API CONFIG — swap fetchSites() for real endpoint
+//  Expected: [{ name, url, tag? }]
+// ─────────────────────────────────────────────
+async function fetchSites() {
+  await new Promise(r => setTimeout(r, 1000));
+  return [
+    { name: "Portfolio",    url: "https://example.com/portfolio",  tag: "personal" },
+    { name: "Blog",         url: "https://example.com/blog",        tag: "writing"  },
+    { name: "Photography",  url: "https://example.com/photos",      tag: "creative" },
+    { name: "Notes",        url: "https://example.com/notes",       tag: "writing"  },
+    { name: "Projects",     url: "https://example.com/projects",    tag: "code"     },
+    { name: "Reading List", url: "https://example.com/reading",     tag: "learning" },
+    { name: "Experiments",  url: "https://example.com/lab",         tag: "code"     },
+    { name: "About",        url: "https://example.com/about",       tag: "personal" },
+    { name: "Bookmarks",    url: "https://example.com/bookmarks",   tag: "learning" },
+  ];
+}
+
+// ─────────────────────────────────────────────
+//  Seeded RNG (mulberry32)
+// ─────────────────────────────────────────────
+function seededRng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s += 0x6D2B79F5;
+    let t = Math.imul(s ^ s >>> 15, 1 | s);
+    t ^= t + Math.imul(t ^ t >>> 7, 61 | t);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function hashStr(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+// ─────────────────────────────────────────────
+//  Per-card hue derived from name
+// ─────────────────────────────────────────────
+function siteHue(name) {
+  const h = hashStr(name);
+  const hues = [248, 270, 180, 140, 30, 320, 200, 60, 350];
+  return hues[h % hues.length];
+}
+
+// ─────────────────────────────────────────────
+//  Canvas visualizations
+//  3 types: DOTS | WAVES | LINES
+// ─────────────────────────────────────────────
+const TYPES = ['dots', 'waves', 'lines'];
+
+class CardViz {
+  constructor(canvas, name) {
+    this.canvas = canvas;
+    this.ctx    = canvas.getContext('2d');
+    this.seed   = hashStr(name);
+    this.rng    = seededRng(this.seed);
+    this.hue    = siteHue(name);
+    this.type   = TYPES[this.seed % TYPES.length];
+    this.mouse  = null;
+    this.t      = 0;
+    this.raf    = null;
+    this._init();
+    this._loop();
+  }
+
+  get W() { return this.canvas.width; }
+  get H() { return this.canvas.height; }
+
+  resize() {
+    const wrap = this.canvas.parentElement;
+    const dpr  = window.devicePixelRatio || 1;
+    this.canvas.width  = wrap.offsetWidth  * dpr;
+    this.canvas.height = wrap.offsetHeight * dpr;
+    this.ctx.scale(dpr, dpr);
+    this._init();
+  }
+
+  _init() {
+    this.rng = seededRng(this.seed);
+    const W = this.W / (window.devicePixelRatio||1);
+    const H = this.H / (window.devicePixelRatio||1);
+
+    if (this.type === 'dots') {
+      this.dots = Array.from({ length: 28 }, () => ({
+        x:  this.rng() * W,
+        y:  this.rng() * H,
+        r:  1.2 + this.rng() * 1.8,
+        vx: (this.rng() - 0.5) * 0.3,
+        vy: (this.rng() - 0.5) * 0.3,
+        phase: this.rng() * Math.PI * 2,
+      }));
+    }
+
+    if (this.type === 'waves') {
+      this.waveLines = Array.from({ length: 5 }, (_, i) => ({
+        amp:    8 + this.rng() * 10,
+        freq:   0.018 + this.rng() * 0.012,
+        phase:  this.rng() * Math.PI * 2,
+        speed:  0.012 + this.rng() * 0.01,
+        y:      H * (0.2 + i * 0.15),
+        alpha:  0.12 + this.rng() * 0.25,
+      }));
+    }
+
+    if (this.type === 'lines') {
+      this.nodes = Array.from({ length: 12 }, () => ({
+        x:  this.rng() * W,
+        y:  this.rng() * H,
+        vx: (this.rng() - 0.5) * 0.25,
+        vy: (this.rng() - 0.5) * 0.25,
+      }));
+    }
+  }
+
+  _loop() {
+    this.raf = requestAnimationFrame(() => this._loop());
+    this._draw();
+    this.t += 1;
+  }
+
+  _draw() {
+    const ctx = this.ctx;
+    const dpr = window.devicePixelRatio || 1;
+    const W   = this.W / dpr;
+    const H   = this.H / dpr;
+    const hue = this.hue;
+    const hot = this.mouse !== null;
+    const speed = hot ? 2.2 : 1;
+
+    ctx.save();
+    ctx.scale(1/dpr, 1/dpr);
+    ctx.clearRect(0, 0, this.W, this.H);
+    ctx.restore();
+
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, `oklch(10% 0.03 ${hue})`);
+    bg.addColorStop(1, `oklch(13% 0.04 ${hue + 30})`);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const c1 = `oklch(62% 0.17 ${hue})`;
+    const c2 = `oklch(72% 0.14 ${hue + 30})`;
+
+    if (this.type === 'dots')  this._drawDots(ctx, W, H, c1, c2, speed, hot);
+    if (this.type === 'waves') this._drawWaves(ctx, W, H, c1, c2, speed, hot);
+    if (this.type === 'lines') this._drawLines(ctx, W, H, c1, c2, speed, hot);
+  }
+
+  _drawDots(ctx, W, H, c1, c2, speed, hot) {
+    const t = this.t * speed;
+    const mx = this.mouse ? this.mouse.x : W/2;
+    const my = this.mouse ? this.mouse.y : H/2;
+
+    for (const d of this.dots) {
+      d.x += d.vx * speed;
+      d.y += d.vy * speed;
+      if (d.x < -4) d.x = W + 4;
+      if (d.x > W+4) d.x = -4;
+      if (d.y < -4) d.y = H + 4;
+      if (d.y > H+4) d.y = -4;
+
+      if (hot) {
+        const dx = d.x - mx, dy = d.y - my;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 40 && dist > 0) {
+          d.x += (dx / dist) * (40 - dist) * 0.06;
+          d.y += (dy / dist) * (40 - dist) * 0.06;
+        }
+      }
+
+      const pulse = 0.5 + 0.5 * Math.sin(t * 0.04 + d.phase);
+      const alpha = 0.25 + pulse * 0.55;
+      const r = d.r * (0.8 + pulse * 0.5);
+
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `oklch(65% 0.17 ${this.hue} / ${alpha})`;
+      ctx.fill();
+    }
+
+    if (hot) {
+      const g = ctx.createRadialGradient(mx, my, 0, mx, my, 40);
+      g.addColorStop(0, `oklch(65% 0.2 ${this.hue} / 0.25)`);
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  _drawWaves(ctx, W, H, c1, c2, speed, hot) {
+    const t = this.t * speed;
+    const my = this.mouse ? this.mouse.y : null;
+
+    for (const wl of this.waveLines) {
+      let amp = wl.amp;
+      if (hot && my !== null) {
+        const dy = Math.abs(wl.y - my);
+        amp = wl.amp * (1 + Math.max(0, (30 - dy) / 30) * 2.5);
+      }
+      ctx.beginPath();
+      ctx.moveTo(0, wl.y);
+      for (let x = 0; x <= W; x += 3) {
+        const y = wl.y + Math.sin(x * wl.freq + t * wl.speed + wl.phase) * amp;
+        ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = `oklch(65% 0.18 ${this.hue} / ${wl.alpha * (hot ? 1.6 : 1)})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
+
+  _drawLines(ctx, W, H, c1, c2, speed, hot) {
+    const t = this.t * speed;
+    const mx = this.mouse ? this.mouse.x : W/2;
+    const my = this.mouse ? this.mouse.y : H/2;
+
+    for (const n of this.nodes) {
+      n.x += n.vx * speed;
+      n.y += n.vy * speed;
+      if (n.x < 0 || n.x > W) n.vx *= -1;
+      if (n.y < 0 || n.y > H) n.vy *= -1;
+
+      if (hot) {
+        const dx = n.x - mx, dy = n.y - my;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 50 && dist > 0) {
+          n.x += (dx / dist) * 0.6;
+          n.y += (dy / dist) * 0.6;
+        }
+      }
+    }
+
+    const hue = this.hue;
+    for (let i = 0; i < this.nodes.length; i++) {
+      for (let j = i+1; j < this.nodes.length; j++) {
+        const a = this.nodes[i], b = this.nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        const maxD = 80;
+        if (d < maxD) {
+          const alpha = (1 - d/maxD) * (hot ? 0.5 : 0.25);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `oklch(65% 0.17 ${hue} / ${alpha})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+
+    for (const n of this.nodes) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, hot ? 2.5 : 1.8, 0, Math.PI * 2);
+      ctx.fillStyle = `oklch(68% 0.18 ${hue} / ${hot ? 0.8 : 0.45})`;
+      ctx.fill();
+    }
+
+    if (hot) {
+      ctx.beginPath();
+      ctx.arc(mx, my, 3, 0, Math.PI * 2);
+      ctx.fillStyle = `oklch(72% 0.2 ${hue} / 0.9)`;
+      ctx.fill();
+    }
+  }
+
+  destroy() {
+    cancelAnimationFrame(this.raf);
+  }
+}
+
+// ─────────────────────────────────────────────
+//  Helpers
+// ─────────────────────────────────────────────
+function cleanUrl(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ''); }
+  catch { return url; }
+}
+
+function tagColors(hue) {
+  return `--c: oklch(65% 0.17 ${hue}); --c-bg: oklch(62% 0.17 ${hue} / 0.1); --c-border: oklch(62% 0.17 ${hue} / 0.2);`;
+}
+
+function makeSkeletons(n = 9) {
+  return Array.from({ length: n }, () => `
+    <div class="skeleton">
+      <div class="skel skel-canvas"></div>
+      <div class="skel-body">
+        <div class="skel skel-name"></div>
+        <div class="skel skel-url"></div>
+      </div>
+    </div>`).join('');
+}
+
+const vizMap = new Map();
+
+function makeCard(site, delay = 0) {
+  const hue = siteHue(site.name);
+  const id  = `cv-${hashStr(site.name)}`;
+  return `
+    <a class="card" href="${site.url}" target="_blank" rel="noopener"
+       style="animation-delay:${delay}ms" data-name="${site.name}">
+      <div class="card-canvas-wrap">
+        <canvas id="${id}"></canvas>
+      </div>
+      <div class="card-info">
+        <div class="card-name">${site.name}</div>
+        <div class="card-url">${cleanUrl(site.url)}</div>
+      </div>
+      <div class="card-footer">
+        ${site.tag ? `<span class="card-tag" style="${tagColors(hue)}">${site.tag}</span>` : '<span></span>'}
+        <span class="card-arrow">↗</span>
+      </div>
+    </a>`;
+}
+
+function initCanvases() {
+  document.querySelectorAll('.card').forEach(card => {
+    const name   = card.dataset.name;
+    const canvas = card.querySelector('canvas');
+    if (!canvas || !name) return;
+    const viz = new CardViz(canvas, name);
+    requestAnimationFrame(() => viz.resize());
+    vizMap.set(canvas, viz);
+
+    card.addEventListener('mouseenter', () => viz.mouse = {x: 0, y: 0});
+    card.addEventListener('mouseleave', () => viz.mouse = null);
+    card.addEventListener('mousemove', e => {
+      const r = canvas.getBoundingClientRect();
+      viz.mouse = { x: e.clientX - r.left, y: e.clientY - r.top };
+    });
+  });
+}
+
+function destroyCanvases() {
+  for (const [, viz] of vizMap) viz.destroy();
+  vizMap.clear();
+}
+
+// ─────────────────────────────────────────────
+//  Render
+// ─────────────────────────────────────────────
+const grid       = document.getElementById('grid');
+const searchEl   = document.getElementById('search');
+const countLabel = document.getElementById('count-label');
+let allSites     = [];
+
+function render(sites) {
+  destroyCanvases();
+  if (!sites.length) {
+    grid.innerHTML = `<div class="state-message">
+      <strong>No sites found</strong>
+      <span>Try a different search term.</span>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = sites.map((s, i) => makeCard(s, i * 45)).join('');
+  initCanvases();
+}
+
+searchEl.addEventListener('input', () => {
+  const q = searchEl.value.trim().toLowerCase();
+  const filtered = q
+    ? allSites.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        s.url.toLowerCase().includes(q) ||
+        (s.tag||'').toLowerCase().includes(q))
+    : allSites;
+  countLabel.textContent = `${filtered.length} site${filtered.length !== 1 ? 's' : ''}`;
+  render(filtered);
+});
+
+async function load() {
+  grid.innerHTML = makeSkeletons(9);
+  countLabel.textContent = 'Loading…';
+  try {
+    allSites = await fetchSites();
+    countLabel.textContent = `${allSites.length} site${allSites.length !== 1 ? 's' : ''}`;
+    render(allSites);
+  } catch (err) {
+    countLabel.textContent = 'Error';
+    destroyCanvases();
+    grid.innerHTML = `<div class="state-message">
+      <strong>Could not load sites</strong>
+      <span>${err.message}</span>
+      <button class="retry-btn" onclick="load()">Retry</button>
+    </div>`;
+  }
+}
+
+window.addEventListener('resize', () => {
+  for (const [, viz] of vizMap) viz.resize();
+});
+
+load();
+</script>
+</body>
+</html>
